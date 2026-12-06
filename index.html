@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rental.bymoon — ระบบจองกล้องดิจิตอลเรียลไทม์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fdf7fa;
+      --surface: #ffffff;
+      --surface-soft: #faf0f6;
+      --ink: #2b1d28;
+      --muted: #765c6f;
+      --line: #f0dce8;
+      --accent: #d96b9d;
+      --accent-dark: #b84b7d;
+      --accent-soft: #fce7f1;
+      --purple: #7d4ea3;
+      --purple-soft: #f3ebfa;
+      --ok: #1b8a5a;
+      --ok-bg: #e7f7ef;
+      --warn: #b4690e;
+      --warn-bg: #fff4e2;
+      --danger: #c63655;
+      --danger-bg: #fdecef;
+      --shadow: 0 10px 30px rgba(133, 66, 104, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Prompt', sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, #ffeaf3 0%, transparent 40%),
+        radial-gradient(circle at 90% 10%, #f4e9ff 0%, transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .pill.live {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #bce8d2;
+    }
+
+    .pill.offline {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #f4d6a3;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 8px 18px rgba(217, 107, 157, 0.25);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .kpi .val {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+
+    .kpi .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple);
+    }
+
+    .gear-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .gear-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .gear-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(133, 66, 104, 0.11);
+    }
+
+    .gear-img-wrap {
+      height: 175px;
+      background: linear-gradient(135deg, #fff5fa, #f6efff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 12px;
+    }
+
+    .gear-img-wrap img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .gear-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .badge-free { background: var(--ok-bg); color: var(--ok); }
+    .badge-busy { background: var(--danger-bg); color: var(--danger); }
+
+    .gear-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .gear-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .gear-cat {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .rates {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .gear-rev {
+      font-size: 0.82rem;
+      color: var(--purple);
+      font-weight: 600;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-secondary {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .field input, .field select, .field textarea {
+      border: 1px solid #e6cde0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field textarea { min-height: 70px; resize: vertical; }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .st-booked { background: var(--warn-bg); color: var(--warn); }
+    .st-active { background: var(--accent-soft); color: var(--accent-dark); }
+    .st-done { background: var(--ok-bg); color: var(--ok); }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 16px; }
+      .section-card { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>rental.bymoon — Digitalcam Booking</h1>
+        <p>ระบบจองคิวเช่ากล้องดิจิตอล สรุปรายได้รายรุ่น และข้อมูลผู้เช่าแบบเรียลไทม์</p>
+      </div>
+      <div class="status-bar">
+        <div id="syncPill" class="pill offline">
+          <span class="dot"></span>
+          <span id="syncText">กำลังเชื่อมต่อ Realtime DB...</span>
+        </div>
+        <button class="btn btn-secondary" onclick="openBookingTab()">+ จองคิวใหม่</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="catalog" onclick="switchTab('catalog')">📷 รุ่นกล้อง & ราคา</button>
+      <button class="tab-btn" data-tab="booking" onclick="switchTab('booking')">📝 ฟอร์มจองคิว</button>
+      <button class="tab-btn" data-tab="rentals" onclick="switchTab('rentals')">👤 ข้อมูลผู้เช่า & คิว</button>
+      <button class="tab-btn" data-tab="revenue" onclick="switchTab('revenue')">💰 สรุปรายได้แต่ละตัว</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">รายได้รวมทั้งหมด</div>
+        <div class="val" id="kpiTotalRevenue">0฿</div>
+        <div class="sub">คำนวณจากรายการเช่าในระบบ</div>
+      </div>
+      <div class="kpi">
+        <div class="label">จำนวนการจองทั้งหมด</div>
+        <div class="val" id="kpiTotalBookings">0 คิว</div>
+        <div class="sub" id="kpiActiveCount">กำลังเช่า / รอรับ 0 คิว</div>
+      </div>
+      <div class="kpi">
+        <div class="label">รุ่นที่ทำรายได้สูงสุด</div>
+        <div class="val" id="kpiTopModel" style="font-size:1.15rem;">-</div>
+        <div class="sub" id="kpiTopRevenue">0฿</div>
+      </div>
+      <div class="kpi">
+        <div class="label">กล้องว่างพร้อมให้เช่าวันนี้</div>
+        <div class="val" id="kpiAvailableGear">0 / 0</div>
+        <div class="sub">อัปเดตตามวันที่ปัจจุบัน</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: CATALOG -->
+    <section id="tab-catalog" class="section-card">
+      <div class="section-head">
+        <h2>รุ่นกล้อง & เรทราคาเช่า (1–3 วัน)</h2>
+        <div class="filter-row" id="categoryFilters">
+          <button class="chip active" onclick="setCategory('ALL', this)">ทั้งหมด</button>
+          <button class="chip" onclick="setCategory('Canon Compact', this)">Canon Compact</button>
+          <button class="chip" onclick="setCategory('Mirrorless', this)">Mirrorless</button>
+          <button class="chip" onclick="setCategory('iPhone', this)">iPhone</button>
+          <button class="chip" onclick="setCategory('Instant Film', this)">Instax</button>
+        </div>
+      </div>
+      <div class="gear-grid" id="gearGrid"></div>
+    </section>
+
+    <!-- TAB 2: BOOKING FORM -->
+    <section id="tab-booking" class="section-card hidden">
+      <div class="section-head">
+        <h2>สร้างรายการจองคิว & บันทึกข้อมูลผู้เช่า</h2>
+      </div>
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label for="gearSelect">เลือกรุ่นกล้อง / อุปกรณ์</label>
+            <select id="gearSelect" required onchange="calculatePrice()"></select>
+          </div>
+          <div class="field">
+            <label for="daysSelect">จำนวนวันเช่า</label>
+            <select id="daysSelect" required onchange="calculatePrice()">
+              <option value="1">1 วัน</option>
+              <option value="2">2 วัน</option>
+              <option value="3">3 วัน</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="startDate">วันที่เริ่มเช่า</label>
+            <input type="date" id="startDate" required onchange="calculatePrice()" />
+          </div>
+          <div class="field">
+            <label for="endDate">วันที่คืน</label>
+            <input type="date" id="endDate" required />
+          </div>
+          <div class="field">
+            <label for="renterName">ชื่อ-นามสกุล / ชื่อเล่นผู้เช่า</label>
+            <input type="text" id="renterName" placeholder="เช่น คุณมินท์ / @mint.bymoon" required />
+          </div>
+          <div class="field">
+            <label for="renterPhone">เบอร์โทรศัพท์</label>
+            <input type="tel" id="renterPhone" placeholder="08x-xxx-xxxx" required />
+          </div>
+          <div class="field">
+            <label for="renterSocial">IG / LINE ติดต่อ</label>
+            <input type="text" id="renterSocial" placeholder="@ig หรือ ID LINE" />
+          </div>
+          <div class="field">
+            <label for="bookingStatus">สถานะคิว</label>
+            <select id="bookingStatus">
+              <option value="booked">จองคิวแล้ว (รอรับเครื่อง)</option>
+              <option value="active">กำลังเช่าอยู่</option>
+              <option value="done">คืนเครื่องแล้ว</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rentalPrice">ยอดค่าเช่า (บาท)</label>
+            <input type="number" id="rentalPrice" min="0" required />
+          </div>
+          <div class="field">
+            <label for="depositAmount">เงินมัดจำ (บาท)</label>
+            <input type="number" id="depositAmount" value="500" min="0" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label for="renterNote">ข้อมูลเพิ่มเติม / จุดนัดรับ-ส่ง / เลขบัตรหรือเอกสาร</label>
+          <textarea id="renterNote" placeholder="ระบุสถานที่นัดรับ เวลา หรือหมายเหตุเพิ่มเติม..."></textarea>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary" style="max-width:260px;">บันทึกคิวเรียลไทม์</button>
+          <button type="button" class="btn btn-secondary" onclick="resetForm()">ล้างฟอร์ม</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: RENTALS & TENANTS -->
+    <section id="tab-rentals" class="section-card hidden">
+      <div class="section-head">
+        <h2>ข้อมูลผู้เช่าและรายการจองทั้งหมด</h2>
+        <input type="text" id="searchInput" placeholder="ค้นหาชื่อผู้เช่า / เบอร์ / รุ่นกล้อง..." oninput="renderRentalsTable()" style="padding:8px 12px; border-radius:12px; border:1px solid #e6cde0; font-family:inherit; min-width:240px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ผู้เช่า</th>
+              <th>เบอร์ / โซเชียล</th>
+              <th>รุ่นกล้อง</th>
+              <th>ช่วงวันเช่า</th>
+              <th>ค่าเช่า</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="rentalsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: REVENUE BY CAMERA -->
+    <section id="tab-revenue" class="section-card hidden">
+      <div class="section-head">
+        <h2>สรุปรายได้กล้องแต่ละตัว</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>รุ่นกล้อง</th>
+              <th>หมวดหมู่</th>
+              <th>จำนวนครั้งที่เช่า</th>
+              <th>รวมจำนวนวัน</th>
+              <th>รายได้รวม (บาท)</th>
+            </tr>
+          </thead>
+          <tbody id="revenueTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ตั้งค่า Firebase Realtime Database สำหรับ rental.bymoon
+    const FIREBASE_REALTIME_CONFIG = {
+      enabled: true,
+      databaseURL: 'https://jiwliwcamera-default-rtdb.asia-southeast1.firebasedatabase.app',
+      nodePath: 'rental_bymoon_bookings.json'
+    };
+
+    // รายการกล้องและเรทราคา 1-3 วันตามภาพ rental.bymoon
+    const CAMERA_CATALOG = [
+      {
+        id: 'canon-ixus-185',
+        name: 'canon ixus185',
+        category: 'Canon Compact',
+        prices: { 1: 280, 2: 450, 3: 600 },
+        img: svgCamera('#24262b', '#c9ced6', 'IXUS 185')
+      },
+      {
+        id: 'canon-ixus-105',
+        name: 'canon ixus 105',
+        category: 'Canon Compact',
+        prices: { 1: 280, 2: 450, 3: 600 },
+        img: svgCamera('#f2a7c3', '#ffe4ee', 'IXUS 105')
+      },
+      {
+        id: 'canon-ixy-30s-red',
+        name: 'canon ixy 30s (Red)',
+        category: 'Canon Compact',
+        prices: { 1: 350, 2: 600, 3: 750 },
+        img: svgCamera('#d93848', '#ffd4d9', 'IXY 30S')
+      },
+      {
+        id: 'canon-ixy-30s-silver',
+        name: 'canon ixy 30s (Silver)',
+        category: 'Canon Compact',
+        prices: { 1: 350, 2: 600, 3: 750 },
+        img: svgCamera('#b8bec7', '#eef1f5', 'IXY 30S')
+      },
+      {
+        id: 'canon-510is',
+        name: 'canon 510is',
+        category: 'Canon Compact',
+        prices: { 1: 350, 2: 600, 3: 750 },
+        img: svgCamera('#e8dfd1', '#fbf7f0', '510 IS')
+      },
+      {
+        id: 'canon-630-ixy',
+        name: 'canon 630 ixy',
+        category: 'Canon Compact',
+        prices: { 1: 350, 2: 600, 3: 750 },
+        img: svgCamera('#c5cbd4', '#f2f5f9', '630 IXY')
+      },
+      {
+        id: 'canon-ixy-930-is',
+        name: 'canon ixy 930 is',
+        category: 'Canon Compact',
+        prices: { 1: 350, 2: 600, 3: 750 },
+        img: svgCamera('#c5a3f5', '#f3ebff', 'IXY 930')
+      },
+      {
+        id: 'canon-ixy-32s',
+        name: 'canon ixy 32 s',
+        category: 'Canon Compact',
+        prices: { 1: 350, 2: 600, 3: 750 },
+        img: svgCamera('#f0b6c8', '#fff0f5', 'IXY 32S')
+      },
+      {
+        id: 'canon-ixy-10s',
+        name: 'canon ixy 10 s',
+        category: 'Canon Compact',
+        prices: { 1: 350, 2: 600, 3: 750 },
+        img: svgCamera('#d7b6f7', '#f7efff', 'IXY 10S')
+      },
+      {
+        id: 'sony-a5100',
+        name: 'Sony a5100',
+        category: 'Mirrorless',
+        prices: { 1: 350, 2: 600, 3: 750 },
+        img: svgMirrorless('#25272c', '#4b505a', 'α5100')
+      },
+      {
+        id: 'iphone-5s',
+        name: 'iPhone 5s',
+        category: 'iPhone',
+        prices: { 1: 100, 2: 150, 3: 200 },
+        img: svgPhone('#e6c280', 'iPhone 5s')
+      },
+      {
+        id: 'iphone-7',
+        name: 'iPhone 7',
+        category: 'iPhone',
+        prices: { 1: 100, 2: 150, 3: 200 },
+        img: svgPhone('#ecc6a5', 'iPhone 7')
+      },
+      {
+        id: 'instax-mini-12',
+        name: 'Instax mini12',
+        category: 'Instant Film',
+        prices: { 1: 120, 2: 220, 3: 300 },
+        img: svgInstax('#e6dcf5', 'mini 12')
+      }
+    ];
+
+    function svgCamera(bodyColor, accentColor, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="140" viewBox="0 0 180 140">
+        <rect x="42" y="20" width="96" height="100" rx="16" fill="${bodyColor}" stroke="#332630" stroke-width="2.5"/>
+        <circle cx="90" cy="74" r="28" fill="${accentColor}" stroke="#332630" stroke-width="2.5"/>
+        <circle cx="90" cy="74" r="16" fill="#22252a"/>
+        <circle cx="84" cy="68" r="5" fill="#ffffff" opacity="0.75"/>
+        <text x="90" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="${accentColor}">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function svgMirrorless(bodyColor, lensColor, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="140" viewBox="0 0 180 140">
+        <rect x="28" y="34" width="124" height="74" rx="12" fill="${bodyColor}"/>
+        <circle cx="98" cy="71" r="29" fill="${lensColor}" stroke="#e2e6ee" stroke-width="3"/>
+        <circle cx="98" cy="71" r="16" fill="#16181d"/>
+        <text x="54" y="53" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="#fff">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function svgPhone(color, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="140" viewBox="0 0 180 140">
+        <rect x="60" y="14" width="60" height="112" rx="11" fill="${color}" stroke="#4a3b47" stroke-width="2"/>
+        <circle cx="74" cy="27" r="4.5" fill="#2b2d33"/>
+        <circle cx="90" cy="70" r="12" fill="#fff" opacity="0.45"/>
+        <text x="90" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="bold" fill="#3a2c37">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function svgInstax(color, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="140" viewBox="0 0 180 140">
+        <rect x="44" y="22" width="92" height="96" rx="22" fill="${color}" stroke="#5b496e" stroke-width="2"/>
+        <circle cx="94" cy="74" r="25" fill="#d9cef0" stroke="#5b496e" stroke-width="2.5"/>
+        <circle cx="94" cy="74" r="13" fill="#282430"/>
+        <circle cx="64" cy="46" r="6" fill="#fff" stroke="#5b496e" stroke-width="1.5"/>
+        <text x="94" y="109" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="bold" fill="#4f3e61">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const LOCAL_KEY = 'rental_bymoon_bookings_v1';
+    let bookings = [];
+    let currentCategory = 'ALL';
+    let pollTimer = null;
+
+    function getDatabaseEndpoint() {
+      const base = (FIREBASE_REALTIME_CONFIG.databaseURL || '').trim().replace(/\/+$/, '');
+      const node = (FIREBASE_REALTIME_CONFIG.nodePath || 'rental_bymoon_bookings.json').trim().replace(/^\/+/, '');
+      return base ? `${base}/${node}` : '';
+    }
+
+    function setSyncStatus(isLive, msg) {
+      const pill = document.getElementById('syncPill');
+      const text = document.getElementById('syncText');
+      pill.className = `pill ${isLive ? 'live' : 'offline'}`;
+      text.textContent = msg;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocal(list) {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    async function fetchCloudBookings(silent = false) {
+      const url = getDatabaseEndpoint();
+      if (!FIREBASE_REALTIME_CONFIG.enabled || !url) {
+        bookings = loadLocal();
+        setSyncStatus(false, 'โหมดออฟไลน์ (บันทึกในเครื่อง)');
+        renderAll();
+        return;
+      }
+
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const list = data
+          ? Object.entries(data).map(([id, item]) => ({ id, ...item }))
+          : [];
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        bookings = list;
+        saveLocal(list);
+        setSyncStatus(true, 'ซิงก์เรียลไทม์ข้ามเครื่องแล้ว');
+        renderAll();
+      } catch (err) {
+        bookings = loadLocal();
+        setSyncStatus(false, 'เชื่อมต่อฐานข้อมูลไม่ได้ — ใช้ข้อมูลสำรอง');
+        renderAll();
+        if (!silent) showToast('ตรวจสอบ Rules ของ Firebase Realtime Database หรือการเชื่อมต่ออินเทอร์เน็ต');
+      }
+    }
+
+    async function pushBookingToCloud(entry) {
+      const url = getDatabaseEndpoint();
+      const localList = loadLocal();
+      localList.unshift(entry);
+      saveLocal(localList);
+      bookings = localList;
+      renderAll();
+
+      if (!FIREBASE_REALTIME_CONFIG.enabled || !url) return;
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        });
+        if (!res.ok) throw new Error('POST failed');
+        await fetchCloudBookings(true);
+        showToast('บันทึกและซิงก์คิวเรียลไทม์สำเร็จ');
+      } catch {
+        showToast('บันทึกในเครื่องแล้ว แต่ซิงก์ขึ้นคลาวด์ไม่สำเร็จ');
+      }
+    }
+
+    async function updateStatusCloud(id, nextStatus) {
+      const target = bookings.find(b => b.id === id);
+      if (!target) return;
+      target.status = nextStatus;
+      saveLocal(bookings);
+      renderAll();
+
+      const base = (FIREBASE_REALTIME_CONFIG.databaseURL || '').trim().replace(/\/+$/, '');
+      if (!FIREBASE_REALTIME_CONFIG.enabled || !base) return;
+
+      try {
+        const patchUrl = `${base}/rental_bymoon_bookings/${id}.json`;
+        await fetch(patchUrl, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: nextStatus })
+        });
+        await fetchCloudBookings(true);
+        showToast('อัปเดตสถานะเรียบร้อย');
+      } catch {
+        showToast('อัปเดตสถานะในเครื่องแล้ว');
+      }
+    }
+
+    async function deleteBookingCloud(id) {
+      bookings = bookings.filter(b => b.id !== id);
+      saveLocal(bookings);
+      renderAll();
+
+      const base = (FIREBASE_REALTIME_CONFIG.databaseURL || '').trim().replace(/\/+$/, '');
+      if (!FIREBASE_REALTIME_CONFIG.enabled || !base) return;
+
+      try {
+        await fetch(`${base}/rental_bymoon_bookings/${id}.json`, { method: 'DELETE' });
+        await fetchCloudBookings(true);
+        showToast('ลบรายการเรียบร้อย');
+      } catch {
+        showToast('ลบรายการในเครื่องแล้ว');
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      ['catalog', 'booking', 'rentals', 'revenue'].forEach(name => {
+        document.getElementById('tab-' + name).classList.toggle('hidden', name !== tabName);
+      });
+    }
+
+    function openBookingTab(gearId = '') {
+      switchTab('booking');
+      if (gearId) {
+        document.getElementById('gearSelect').value = gearId;
+        calculatePrice();
+      }
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('#categoryFilters .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderCatalog();
+    }
+
+    function isGearBusyToday(gearId) {
+      const today = new Date().toISOString().slice(0, 10);
+      return bookings.some(b =>
+        b.gearId === gearId &&
+        b.status !== 'done' &&
+        (!b.startDate || !b.endDate || (today >= b.startDate && today <= b.endDate))
+      );
+    }
+
+    function getCameraStatsMap() {
+      const map = {};
+      CAMERA_CATALOG.forEach(g => {
+        map[g.id] = {
+          id: g.id,
+          name: g.name,
+          category: g.category,
+          count: 0,
+          days: 0,
+          revenue: 0
+        };
+      });
+
+      bookings.forEach(b => {
+        if (!map[b.gearId]) {
+          map[b.gearId] = {
+            id: b.gearId,
+            name: b.gearName || b.gearId,
+            category: 'อื่นๆ',
+            count: 0,
+            days: 0,
+            revenue: 0
+          };
+        }
+        map[b.gearId].count += 1;
+        map[b.gearId].days += Number(b.days || 1);
+        map[b.gearId].revenue += Number(b.price || 0);
+      });
+
+      return map;
+    }
+
+    function populateGearSelect() {
+      const select = document.getElementById('gearSelect');
+      select.innerHTML = CAMERA_CATALOG.map(g =>
+        `<option value="${g.id}">${g.name} — 1D ${g.prices[1]}฿ / 2D ${g.prices[2]}฿ / 3D ${g.prices[3]}฿</option>`
+      ).join('');
+      calculatePrice();
+    }
+
+    function calculatePrice() {
+      const gearId = document.getElementById('gearSelect').value;
+      const days = Number(document.getElementById('daysSelect').value || 1);
+      const gear = CAMERA_CATALOG.find(g => g.id === gearId);
+      if (gear && gear.prices[days]) {
+        document.getElementById('rentalPrice').value = gear.prices[days];
+      }
+      const startVal = document.getElementById('startDate').value;
+      if (startVal) {
+        const d = new Date(startVal + 'T00:00:00');
+        d.setDate(d.getDate() + Math.max(days - 1, 0));
+        document.getElementById('endDate').value = d.toISOString().slice(0, 10);
+      }
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const gearId = document.getElementById('gearSelect').value;
+      const gear = CAMERA_CATALOG.find(g => g.id === gearId);
+      const days = Number(document.getElementById('daysSelect').value || 1);
+
+      const entry = {
+        id: 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        gearId,
+        gearName: gear ? gear.name : gearId,
+        days,
+        startDate: document.getElementById('startDate').value,
+        endDate: document.getElementById('endDate').value,
+        renterName: document.getElementById('renterName').value.trim(),
+        renterPhone: document.getElementById('renterPhone').value.trim(),
+        renterSocial: document.getElementById('renterSocial').value.trim(),
+        status: document.getElementById('bookingStatus').value,
+        price: Number(document.getElementById('rentalPrice').value || 0),
+        deposit: Number(document.getElementById('depositAmount').value || 0),
+        note: document.getElementById('renterNote').value.trim(),
+        createdAt: Date.now()
+      };
+
+      await pushBookingToCloud(entry);
+      resetForm();
+      switchTab('rentals');
+    }
+
+    function resetForm() {
+      document.getElementById('bookingForm').reset();
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('startDate').value = today;
+      document.getElementById('depositAmount').value = 500;
+      calculatePrice();
+    }
+
+    function renderKPIs(statsMap) {
+      const totalRevenue = bookings.reduce((sum, b) => sum + Number(b.price || 0), 0);
+      const activeCount = bookings.filter(b => b.status !== 'done').length;
+
+      let topItem = null;
+      Object.values(statsMap).forEach(item => {
+        if (!topItem || item.revenue > topItem.revenue) topItem = item;
+      });
+
+      const busyCount = CAMERA_CATALOG.filter(g => isGearBusyToday(g.id)).length;
+      const freeCount = CAMERA_CATALOG.length - busyCount;
+
+      document.getElementById('kpiTotalRevenue').textContent = totalRevenue.toLocaleString() + '฿';
+      document.getElementById('kpiTotalBookings').textContent = bookings.length + ' คิว';
+      document.getElementById('kpiActiveCount').textContent = `กำลังเช่า / รอรับ ${activeCount} คิว`;
+
+      if (topItem && topItem.revenue > 0) {
+        document.getElementById('kpiTopModel').textContent = topItem.name;
+        document.getElementById('kpiTopRevenue').textContent = topItem.revenue.toLocaleString() + '฿';
+      } else {
+        document.getElementById('kpiTopModel').textContent = '-';
+        document.getElementById('kpiTopRevenue').textContent = '0฿';
+      }
+
+      document.getElementById('kpiAvailableGear').textContent = `${freeCount} / ${CAMERA_CATALOG.length}`;
+    }
+
+    function renderCatalog() {
+      const statsMap = getCameraStatsMap();
+      const grid = document.getElementById('gearGrid');
+      const items = CAMERA_CATALOG.filter(g => currentCategory === 'ALL' || g.category === currentCategory);
+
+      grid.innerHTML = items.map(g => {
+        const busy = isGearBusyToday(g.id);
+        const rev = (statsMap[g.id] && statsMap[g.id].revenue) || 0;
+        return `
+          <div class="gear-card">
+            <div class="gear-img-wrap">
+              <img src="${g.img}" alt="${g.name}" />
+              <span class="gear-badge ${busy ? 'badge-busy' : 'badge-free'}">${busy ? 'ไม่ว่างวันนี้' : 'ว่าง'}</span>
+            </div>
+            <div class="gear-body">
+              <div class="gear-cat">${g.category}</div>
+              <h3 class="gear-title">${g.name}</h3>
+              <div class="rates">
+                1 DAY <b>${g.prices[1]}฿</b> · 2 DAY <b>${g.prices[2]}฿</b> · 3 DAY <b>${g.prices[3]}฿</b>
+              </div>
+              <div class="gear-rev">รายได้สะสม: ${rev.toLocaleString()}฿</div>
+              <button class="btn btn-primary" onclick="openBookingTab('${g.id}')">จองรุ่นนี้</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function statusBadge(st) {
+      if (st === 'active') return '<span class="status-tag st-active">กำลังเช่า</span>';
+      if (st === 'done') return '<span class="status-tag st-done">คืนแล้ว</span>';
+      return '<span class="status-tag st-booked">จองคิวแล้ว</span>';
+    }
+
+    function renderRentalsTable() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const tbody = document.getElementById('rentalsTbody');
+
+      const filtered = bookings.filter(b => {
+        if (!q) return true;
+        return (
+          (b.renterName || '').toLowerCase().includes(q) ||
+          (b.renterPhone || '').toLowerCase().includes(q) ||
+          (b.gearName || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:24px;">ยังไม่มีข้อมูลผู้เช่าหรือรายการจอง</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => `
+        <tr>
+          <td>
+            <b>${escapeHtml(b.renterName || '-')}</b>
+            ${b.note ? `<div style="font-size:0.76rem; color:var(--muted);">${escapeHtml(b.note)}</div>` : ''}
+          </td>
+          <td>
+            <div>${escapeHtml(b.renterPhone || '-')}</div>
+            <div style="font-size:0.76rem; color:var(--muted);">${escapeHtml(b.renterSocial || '-')}</div>
+          </td>
+          <td><b>${escapeHtml(b.gearName || '-')}</b> <span style="color:var(--muted);">(${b.days || 1} วัน)</span></td>
+          <td>${escapeHtml(b.startDate || '-')} ถึง ${escapeHtml(b.endDate || '-')}</td>
+          <td><b>${Number(b.price || 0).toLocaleString()}฿</b></td>
+          <td>${statusBadge(b.status)}</td>
+          <td style="white-space:nowrap;">
+            ${b.status !== 'active' ? `<button class="btn btn-ok" onclick="updateStatusCloud('${b.id}', 'active')">รับเครื่อง</button>` : ''}
+            ${b.status !== 'done' ? `<button class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem;" onclick="updateStatusCloud('${b.id}', 'done')">คืนแล้ว</button>` : ''}
+            <button class="btn btn-danger" onclick="deleteBookingCloud('${b.id}')">ลบ</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRevenueTable(statsMap) {
+      const tbody = document.getElementById('revenueTbody');
+      const rows = Object.values(statsMap).sort((a, b) => b.revenue - a.revenue || b.count - a.count);
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><b>${escapeHtml(r.name)}</b></td>
+          <td>${escapeHtml(r.category)}</td>
+          <td>${r.count} ครั้ง</td>
+          <td>${r.days} วัน</td>
+          <td><b style="color:var(--purple);">${r.revenue.toLocaleString()}฿</b></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      const statsMap = getCameraStatsMap();
+      renderKPIs(statsMap);
+      renderCatalog();
+      renderRentalsTable();
+      renderRevenueTable(statsMap);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('startDate').value = today;
+      populateGearSelect();
+      bookings = loadLocal();
+      renderAll();
+      fetchCloudBookings(true);
+      pollTimer = setInterval(() => fetchCloudBookings(true), 5000);
+    });
+  </script>
+</body>
+</html>
